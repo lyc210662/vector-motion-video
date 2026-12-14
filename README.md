@@ -16,9 +16,11 @@
 | **OpenFilm skill** | 渲染引擎。需先安装到 `~/.workbuddy/skills/openfilm/`，自带 `openfilm` / `ffmpeg` / `ffprobe` |
 | **Python 3.9+** | 跑 `scripts/*.py`，只用标准库 |
 | **Pillow**（可选） | 拼抽帧总览图更清晰；没有则回退 ffmpeg tile |
-| **一段 BGM（mp3）** | 自备，约 170s 最省事，脚本按成片总时长裁切 + 片尾 3s 渐弱 |
+| **一段 BGM（mp3）** | **自备**，约 170s 最省事，脚本按成片总时长裁切 + 片尾 3s 渐弱。免费可用：[Pixabay Music](https://pixabay.com/music/) · [YouTube Audio Library](https://studio.youtube.com/channel/UC/music)（商用前请各自核对条款） |
 
-> 本项目不附带 OpenFilm 与任何音频素材——BGM 版权与 ffmpeg 二进制由使用者自行解决。
+> 本仓库**不附带任何音频**——原片用的那首 BGM 来源无法确认授权，公开分发有版权风险，故不收录。换别的曲子不影响流程，`mix.py` 会按总时长自动裁切 + 渐弱。
+>
+> 渲染引擎（OpenFilm + ffmpeg）在配套仓库：[**openfilm-skill**](https://github.com/lyc210662/openfilm-skill)
 
 ---
 

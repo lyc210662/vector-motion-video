@@ -49,7 +49,7 @@ python <skill>/scripts/init_project.py ../新片名 --title "标题" --shots 30 
     --bgm "<你的BGM路径.mp3>"
 ```
 
-**BGM 自备**：`--bgm` 传一段本地 mp3（约 170s 最省事，脚本会按总时长裁切 + 片尾渐弱）。用户没指定时沿用上一部片子的曲目，不要临时换曲风。
+**BGM 自备**：`--bgm` 传一段本地 mp3（约 170s 最省事，脚本会按总时长裁切 + 片尾渐弱）。用户没指定时沿用上一部片子的曲目，不要临时换曲风；手头没有曲目就用 [Pixabay Music](https://pixabay.com/music/) 的免版税曲，别用有版权的商业音轨。
 
 生成 `common.js / ui.js / scene.js / build.py / extract_events.py / make_sfx.py` + `assets/`。
 
