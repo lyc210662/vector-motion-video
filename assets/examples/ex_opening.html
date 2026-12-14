@@ -1,0 +1,112 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=1920, height=1080">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script type="module">
+import { initPage, loadFonts, drawBg, setFont, rr, clamp, lerp,
+  easeOutQuint, easeOutCubic, easeOutBack, fadeIn, C } from './common.js';
+import { mount } from './ui.js';
+
+const P = initPage();
+const ready = loadFonts();
+const DUR = 5.2;
+const ROLL = ['预期违背', '倒反天罡', '差势', '水下人', '鱼离水', 'call back',
+  '预期违背', '倒反天罡', '差势', '水下人', '鱼离水', 'call back'];
+const FINAL = '直人怪人';
+const CELLS = [...ROLL, FINAL];
+const N = CELLS.length;
+const LAND = 2.9;
+const CELL_H = 200;
+const WIN = { x: 340, y: 384, w: 1240, h: 262 };
+const BEAT_HZ = 1.25;
+
+function frame(t) {
+  const { ctx, W, H } = P;
+  P.begin(t);
+  drawBg(ctx, W, H, t);
+
+  const ka = fadeIn(t, -0.22, 0.30);
+  if (ka > 0) {
+    ctx.save(); ctx.globalAlpha = ka;
+    setFont(ctx, 800, 58); ctx.fillStyle = C.gold;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText('今天我们要学习的内容是：', W / 2, 306);
+    ctx.restore();
+  }
+
+  const frameA = fadeIn(t, 0.0, 0.3) * (1 - clamp((t - LAND) / 0.5));
+  if (frameA > 0.01) {
+    ctx.save(); ctx.globalAlpha = frameA;
+    ctx.strokeStyle = 'rgba(223,166,74,0.55)'; ctx.lineWidth = 5;
+    rr(ctx, WIN.x, WIN.y, WIN.w, WIN.h, 26); ctx.stroke();
+    ctx.fillStyle = 'rgba(15,20,35,0.55)';
+    rr(ctx, WIN.x, WIN.y, WIN.w, WIN.h, 26); ctx.fill();
+    ctx.restore();
+  }
+
+  const winCY = WIN.y + WIN.h / 2;
+  if (t < LAND - 0.02) {
+    const rollT = clamp((t - 0.06) / (LAND - 0.06));
+    const p = (N - 1) * easeOutQuint(rollT);
+    ctx.save();
+    rr(ctx, WIN.x + 8, WIN.y + 8, WIN.w - 16, WIN.h - 16, 20); ctx.clip();
+    for (let i = 0; i < N; i++) {
+      const y = winCY + (i - p) * CELL_H;
+      if (y < WIN.y - CELL_H || y > WIN.y + WIN.h + CELL_H) continue;
+      ctx.save();
+      ctx.globalAlpha = clamp(1 - Math.abs(i - p) * 0.55);
+      setFont(ctx, 900, 104);
+      ctx.fillStyle = 'rgba(243,236,216,0.8)';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(CELLS[i], W / 2, y);
+      ctx.restore();
+    }
+    const g1 = ctx.createLinearGradient(0, WIN.y, 0, WIN.y + 80);
+    g1.addColorStop(0, 'rgba(0,0,0,0.95)'); g1.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g1; ctx.fillRect(WIN.x, WIN.y, WIN.w, 80);
+    const g2 = ctx.createLinearGradient(0, WIN.y + WIN.h, 0, WIN.y + WIN.h - 80);
+    g2.addColorStop(0, 'rgba(0,0,0,0.95)'); g2.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g2; ctx.fillRect(WIN.x, WIN.y + WIN.h - 80, WIN.w, 80);
+    ctx.restore();
+  }
+
+  if (t >= LAND - 0.02) {
+    const lp = clamp((t - LAND) / 0.3);
+    const s = lerp(1.1, 1, easeOutBack(lp));
+    const impact = t < LAND + 0.22 ? Math.sin((t - LAND) * 46) * 6 * (1 - (t - LAND) / 0.22) : 0;
+    const beat = Math.sin(t * Math.PI * 2 * BEAT_HZ);
+    ctx.save();
+    ctx.translate(W / 2 + impact + beat * 3, winCY + Math.cos(t * Math.PI * 2 * BEAT_HZ * 0.5) * 3);
+    ctx.scale(s * (1 + beat * 0.006), s * (1 + beat * 0.006));
+    setFont(ctx, 900, 132);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowColor = `rgba(223,166,74,${lerp(0.85, 0.42, lp)})`;
+    ctx.shadowBlur = lerp(58, 30, lp);
+    ctx.fillStyle = C.cream;
+    ctx.fillText(FINAL, 0, 0);
+    ctx.restore();
+    if (lp > 0 && lp < 1) {
+      ctx.save();
+      ctx.globalAlpha = (1 - lp) * 0.6;
+      ctx.strokeStyle = C.gold; ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.ellipse(W / 2, winCY, lerp(160, 820, easeOutCubic(lp)), lerp(60, 190, easeOutCubic(lp)), 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    // 定格后：金色细线 + 副题
+    const sa = fadeIn(t, LAND + 0.5, 0.45);
+    if (sa > 0) {
+      ctx.save(); ctx.globalAlpha = sa;
+      ctx.strokeStyle = 'rgba(223,166,74,0.85)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      const w = 340 * easeOutCubic(sa);
+      ctx.beginPath(); ctx.moveTo(W / 2 - w / 2, 690); ctx.lineTo(W / 2 + w / 2, 690); ctx.stroke();
+      setFont(ctx, 800, 54); ctx.fillStyle = 'rgba(243,236,216,0.9)';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('让作品好笑的两个角色', W / 2, 766);
+      ctx.restore();
+    }
+  }
+}
+mount(frame, DUR, ready);
+</script></body></html>

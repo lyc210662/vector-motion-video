@@ -1,0 +1,24 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 使用本 skill 生成的项目产物（不随仓库分发）
+_doc/
+.film/
+*.mp4
+*.mp3
+*.wav
+*.png
+!assets/**/*.png
+
+# 本地 BGM / 素材引用
+_ref/
+bgm_src.*

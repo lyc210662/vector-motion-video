@@ -1,0 +1,76 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=1920, height=1080">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script type="module">
+import { initPage, loadFonts, drawBg, setFont, clamp, lerp, easeOutCubic,
+  easeOutBack, fadeIn, C, person, desk, paper } from './common.js';
+import { mount, cornerTag, block } from './ui.js';
+
+const P = initPage();
+const ready = loadFonts();
+const DUR = 3.8;
+const TAG = '什么是sketch的前提';
+
+function frame(t) {
+  const { ctx, W, H } = P;
+  P.begin(t);
+  drawBg(ctx, W, H, t);
+  cornerTag(ctx, TAG, fadeIn(t, 0.05, 0.4));
+
+  block(ctx, '包含：谁？在哪？干什么？', W / 2, 246, 80, t,
+    { start: 0.1, hl: '谁？在哪？干什么？', hlColor: C.gold });
+  block(ctx, '3 要素，缺一不可！', W / 2, 340, 56, t,
+    { start: 0.55, color: 'rgba(243,236,216,0.82)', hl: '缺一不可', hlColor: C.red });
+
+  // ---- 想事情的小人 ----
+  const pa = fadeIn(t, 0.35, 0.5);
+  if (pa > 0) {
+    const bob = Math.sin(t * 2.2) * 4;
+    ctx.save();
+    ctx.globalAlpha = pa;
+    ctx.translate(0, bob);
+    person(ctx, {
+      x: 880, y: 940, s: 1.12, color: C.cream, lw: 8, headTilt: 0.06, lean: 0.03,
+      armRA: [54, -180, 40, -238], armLA: [-46, -150, -30, -96],
+    });
+    ctx.restore();
+  }
+
+  // ---- 三个问号（下移，避免压到上面的说明文字）----
+  [[782, 542, 1.15, 0.6], [880, 496, 1.45, 0.85], [978, 542, 1.0, 1.05]].forEach(([x, y, sc, st], i) => {
+    const a = fadeIn(t, st, 0.4);
+    if (a <= 0) return;
+    const s = lerp(0.5, 1, easeOutBack(clamp((t - st) / 0.4)));
+    const fl = Math.sin(t * 2.6 + i * 1.7) * 6;
+    ctx.save();
+    ctx.globalAlpha = a * 0.92;
+    ctx.translate(x, y + fl); ctx.scale(s * sc, s * sc);
+    setFont(ctx, 900, 96);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(223,166,74,0.6)'; ctx.shadowBlur = 32;
+    ctx.fillStyle = C.gold;
+    ctx.fillText('?', 0, 0);
+    ctx.restore();
+  });
+
+  // ---- 书桌 + 纸笔 ----
+  const da = fadeIn(t, 0.7, 0.5);
+  if (da > 0) {
+    ctx.save();
+    ctx.globalAlpha = da;
+    ctx.translate(0, lerp(24, 0, easeOutCubic(da)));
+    desk(ctx, 1200, 812, 560);
+    paper(ctx, 1200, 722, 300, 178, -0.04, { scribble: clamp((t - 1.0) / 0.9) });
+    // 笔（斜放在纸上）
+    ctx.save();
+    ctx.strokeStyle = C.gold; ctx.lineWidth = 9; ctx.lineCap = 'round';
+    ctx.shadowColor = 'rgba(223,166,74,0.5)'; ctx.shadowBlur = 16;
+    ctx.beginPath(); ctx.moveTo(1206, 772); ctx.lineTo(1290, 704); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(1290, 704); ctx.lineTo(1318, 680); ctx.stroke();
+    ctx.restore();
+    ctx.restore();
+  }
+}
+mount(frame, DUR, ready);
+</script></body></html>

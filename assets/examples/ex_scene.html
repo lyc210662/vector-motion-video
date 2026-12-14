@@ -1,0 +1,81 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=1920, height=1080">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script type="module">
+import { shot, T, speech, audience, C } from './scene.js';
+import { person } from './common.js';
+import { pill } from './ui.js';
+import { setFont, rr, lerp, fadeIn, easeOutCubic, clamp } from './common.js';
+
+const DUR = 5.4;
+const FLOOR = 690;
+
+shot({ dur: DUR, tag: '直人', paint: (ctx, t) => {
+  T(ctx, '直人，可以看作观众们的嘴替', 960, 160, 66, t, { hl: '嘴替', hlColor: C.blue });
+
+  // 舞台
+  const sa = fadeIn(t, 0.1, 0.45);
+  if (sa > 0) {
+    ctx.save();
+    ctx.globalAlpha = sa;
+    ctx.strokeStyle = 'rgba(223,166,74,0.8)'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(240, FLOOR); ctx.lineTo(1240, FLOOR); ctx.stroke();
+    ctx.strokeStyle = 'rgba(223,166,74,0.35)'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(330, FLOOR + 8); ctx.lineTo(320, FLOOR + 78); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(1150, FLOOR + 8); ctx.lineTo(1160, FLOOR + 78); ctx.stroke();
+    ctx.restore();
+  }
+
+  // 直人
+  const za = fadeIn(t, 0.3, 0.5);
+  if (za > 0) {
+    ctx.save();
+    ctx.globalAlpha = za;
+    person(ctx, {
+      x: 520, y: FLOOR, s: 1.06, color: C.blue, headTilt: 0.12, lean: 0.12,
+      armLA: [-40, -168, -54, -120], armRA: [58, -188, 116, -168],
+      legLA: [-30, -58, -40, 0], legRA: [32, -58, 44, 0],
+    });
+    ctx.restore();
+  }
+
+  // 台词气泡
+  speech(ctx, 664, 300, 402, 116, '这也太扯了吧！', 44, t, 0.85);
+
+  // 怪人：倒立
+  const ga = fadeIn(t, 1.1, 0.5);
+  if (ga > 0) {
+    ctx.save();
+    ctx.globalAlpha = ga;
+    ctx.translate(1080, 375);
+    ctx.rotate(Math.PI);
+    person(ctx, {
+      x: 0, y: 0, s: 1.0, color: C.red, lean: -0.04,
+      armLA: [-34, -150, -96, -302], armRA: [34, -150, 96, -302],
+      legLA: [-20, -58, -26, -4], legRA: [20, -58, 30, 2],
+    });
+    ctx.restore();
+    ctx.save();
+    ctx.globalAlpha = ga;
+    pill(ctx, '怪人', 1080, 300, 1, { color: C.red, fill: 'rgba(224,74,52,0.16)', size: 42, h: 74, padX: 32 });
+    ctx.restore();
+  }
+
+  // 观众（台下）
+  const aa = fadeIn(t, 1.35, 0.6);
+  audience(ctx, 190, 1250, 812, 3, 10, aa, { r: 19, gap: 108, rowGap: 72, color: 'rgba(243,236,216,0.26)' });
+  // 赞同的点头线
+  if (aa > 0) {
+    ctx.save();
+    ctx.globalAlpha = aa * 0.9;
+    ctx.strokeStyle = 'rgba(223,166,74,0.8)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    [[298, 786], [622, 786], [946, 786]].forEach(([x, y], i) => {
+      ctx.beginPath();
+      ctx.arc(x + 14, y - 4, 20, -0.9, 0.5 + i * 0.1);
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+}});
+</script></body></html>
